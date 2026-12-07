@@ -351,7 +351,7 @@ function vPage(p, fs, fa) {
     <div class="pg-nav"><button class="btn out" id="pgPrev" ${p <= 1 ? "disabled" : ""}>← ${p > 1 ? p - 1 : ""}</button><button class="pg-num" id="pgJump"># ${p} / 604</button><button class="btn out pg-play" id="pgPlay">▶</button><button class="btn out pg-play" id="pgAuto">⇣</button><button class="btn" id="pgNext" ${p >= 604 ? "disabled" : ""}>${p < 604 ? p + 1 : ""} →</button></div>`;
   const go = (d) => { const np = p + d; if (np < 1 || np > 604) return; stack[stack.length - 1].args = [np]; render(0); };
   $("#pgPrev").onclick = () => go(-1); $("#pgNext").onclick = () => go(1);
-  $("#pgJump").onclick = pageJump; $("#pgGoalBtn").onclick = pageJump;
+  $("#pgJump").onclick = () => navSheet("page"); $("#pgGoalBtn").onclick = pageJump;
   $("#pgAuto").onclick = () => { if (AS.on) asStop(); else asStart(); };
   $("#pgPlay").onclick = () => { if (player.s && player.playing) { stopPlayer(); return; } startPlayer(s1, a1); toast(`${SURAS[s1 - 1][0]}, ${a1}-oyatdan tinglanmoqda`); };
   const alive = () => stack.length && stack[stack.length - 1].fn === vPage && stack[stack.length - 1].args[0] === p;
@@ -554,7 +554,7 @@ function immUpdate() {
   IMM.armed = !!(top && (((top.fn === vSura || top.fn === vPage) && S.arOnly) || top.fn === vMushaf) && S.immersive !== false);
   if (!IMM.bound) {
     IMM.bound = true;
-    view.addEventListener("click", e => { if (IMM.on) { immSet(false); if (!e.target.closest("#mbar")) { e.stopPropagation(); e.preventDefault(); } } immArm(); }, true);
+    view.addEventListener("click", e => { if (IMM.on) { immSet(false); if (!e.target.closest("#mbar, .pg-nav")) { e.stopPropagation(); e.preventDefault(); } } immArm(); }, true);
     view.addEventListener("scroll", () => { if (!IMM.on) immArm(); }, { passive: true });
   }
   if (!IMM.armed) { clearTimeout(IMM.t); immSet(false); } else immArm();
@@ -1834,7 +1834,7 @@ function vSettings() {
       <button class="btn" id="dlAll" style="margin-top:10px;width:100%">Barcha suralarni yuklab olish</button>
       <div class="progress hidden" id="dlProg"><div style="width:0"></div></div><div class="hint" id="dlInfo"></div></div>
     <div class="set"><label>Saqlangan ma'lumotlar: <span id="cSize">${NATIVE ? Native.cacheSize() : "-"}</span></label><button class="btn out" id="clr">Keshni tozalash</button></div></div>
-  <div class="foot">Qur'on O'rgan: so'zma-so'z — web v3.6<br>Arabcha matn va so'zlar ma'lumoti: Quran.com · O'zbekcha tarjimalar va tafsir: QuranEnc.com, fawazahmed0/quran-api (Muhammad Sodiq Muhammad Yusuf, Alouddin Mansur, Ruvvod markazi) · Audio: EveryAyah.com · Sarf (morfologiya): Quranic Arabic Corpus (corpus.quran.com, GPL) · Shrift: KFGQPC Uthmanic Script HAFS (Shoh Fahd Qur'on chop etish majmuasi, bepul litsenziya).<br>O'zbekcha so'zma-so'z ma'nolar yordamchi vosita sifatida tayyorlangan; aniq ma'no uchun to'liq tarjima va tafsirga tayaning.</div>`;
+  <div class="foot">Qur'on O'rgan: so'zma-so'z — web v3.7<br>Arabcha matn va so'zlar ma'lumoti: Quran.com · O'zbekcha tarjimalar va tafsir: QuranEnc.com, fawazahmed0/quran-api (Muhammad Sodiq Muhammad Yusuf, Alouddin Mansur, Ruvvod markazi) · Audio: EveryAyah.com · Sarf (morfologiya): Quranic Arabic Corpus (corpus.quran.com, GPL) · Shrift: KFGQPC Uthmanic Script HAFS (Shoh Fahd Qur'on chop etish majmuasi, bepul litsenziya).<br>O'zbekcha so'zma-so'z ma'nolar yordamchi vosita sifatida tayyorlangan; aniq ma'no uchun to'liq tarjima va tafsirga tayaning.</div>`;
   $$(".sw", view).forEach(x => x.onclick = () => { S[x.dataset.t] = !S[x.dataset.t]; x.classList.toggle("on"); save(); });
   $$(".seg", view).forEach(g => $$("button", g).forEach(x => x.onclick = () => {
     const k = g.dataset.k; S[k] = (k === "repeat" || k === "goal") ? +x.dataset.v : x.dataset.v; if (k === "goal") syncNative();

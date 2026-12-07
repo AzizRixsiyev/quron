@@ -1,9 +1,9 @@
 {
-  "name": "3.6",
-  "apk": 27,
+  "name": "3.7",
+  "apk": 28,
   "apkUrl": "quron.apk",
   "notes": [
-    "☰ O'qish ichida tez tanlash: sura, sahifa (1–604) va pora (juz)",
-    "Barcha mavzularda ishlaydi: Zumrad, Qum, Tungi osmon, Mushaf, Qoidalar"
+    "Sahifa tugmalari (← oldingi / keyingi →) endi pastda doim ko'rinib turadi, kattaroq va bosilishi ishonchli",
+    "☰ O'qish ichida tez tanlash: sura, sahifa va pora"
   ]
 }
