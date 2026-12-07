@@ -496,3 +496,21 @@ body.dark .qd-tl { background: rgba(255,255,255,.05); }
 .qd-echo span { flex: 1; }
 .qd-echo .btn { background: #fff; color: #2f7a3c; font-size: 15px; padding: 8px 12px; }
 .qd-card.playing { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(168,116,44,.25); }
+
+/* ---------- Tez tanlash: sura / sahifa / pora ---------- */
+#topNav { font-size: 24px; font-weight: 700; }
+.nav-tabs { display: flex; gap: 6px; margin: 4px 0 12px; position: sticky; top: -4px; background: var(--card); padding: 6px 0; z-index: 2; }
+.nav-tabs button { flex: 1; padding: 12px 6px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--text); font-size: 16px; font-weight: 700; }
+.nav-tabs button.on { background: var(--green); border-color: var(--green); color: #fff; }
+.nav-list .row.cur { background: var(--hl); border-radius: 10px; }
+.nav-pg { display: flex; gap: 10px; align-items: center; }
+.nav-pg input { flex: 1; font-size: 28px; font-weight: 800; text-align: center; padding: 10px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--text); min-width: 0; }
+.nav-pg .btn { width: 56px; height: 56px; font-size: 26px; padding: 0; }
+#navR { width: 100%; margin: 18px 0 6px; accent-color: var(--green); height: 28px; }
+.nav-pinfo { text-align: center; color: var(--muted); font-size: 16px; }
+.nav-juz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.nav-juz button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--text); }
+.nav-juz button b { font-size: 20px; }
+.nav-juz button span { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.2; }
+.nav-juz button.cur { background: var(--hl); border-color: var(--green); }
+#title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

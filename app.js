@@ -170,6 +170,7 @@ function render(scroll) {
   top.fn.apply(null, top.args);
   view.scrollTop = scroll || 0;
   immUpdate();
+  navBtnUpd();
 }
 function pop() {
   if (stack.length <= 1) return false;
@@ -1833,7 +1834,7 @@ function vSettings() {
       <button class="btn" id="dlAll" style="margin-top:10px;width:100%">Barcha suralarni yuklab olish</button>
       <div class="progress hidden" id="dlProg"><div style="width:0"></div></div><div class="hint" id="dlInfo"></div></div>
     <div class="set"><label>Saqlangan ma'lumotlar: <span id="cSize">${NATIVE ? Native.cacheSize() : "-"}</span></label><button class="btn out" id="clr">Keshni tozalash</button></div></div>
-  <div class="foot">Qur'on O'rgan: so'zma-so'z — web v3.5<br>Arabcha matn va so'zlar ma'lumoti: Quran.com · O'zbekcha tarjimalar va tafsir: QuranEnc.com, fawazahmed0/quran-api (Muhammad Sodiq Muhammad Yusuf, Alouddin Mansur, Ruvvod markazi) · Audio: EveryAyah.com · Sarf (morfologiya): Quranic Arabic Corpus (corpus.quran.com, GPL) · Shrift: KFGQPC Uthmanic Script HAFS (Shoh Fahd Qur'on chop etish majmuasi, bepul litsenziya).<br>O'zbekcha so'zma-so'z ma'nolar yordamchi vosita sifatida tayyorlangan; aniq ma'no uchun to'liq tarjima va tafsirga tayaning.</div>`;
+  <div class="foot">Qur'on O'rgan: so'zma-so'z — web v3.6<br>Arabcha matn va so'zlar ma'lumoti: Quran.com · O'zbekcha tarjimalar va tafsir: QuranEnc.com, fawazahmed0/quran-api (Muhammad Sodiq Muhammad Yusuf, Alouddin Mansur, Ruvvod markazi) · Audio: EveryAyah.com · Sarf (morfologiya): Quranic Arabic Corpus (corpus.quran.com, GPL) · Shrift: KFGQPC Uthmanic Script HAFS (Shoh Fahd Qur'on chop etish majmuasi, bepul litsenziya).<br>O'zbekcha so'zma-so'z ma'nolar yordamchi vosita sifatida tayyorlangan; aniq ma'no uchun to'liq tarjima va tafsirga tayaning.</div>`;
   $$(".sw", view).forEach(x => x.onclick = () => { S[x.dataset.t] = !S[x.dataset.t]; x.classList.toggle("on"); save(); });
   $$(".seg", view).forEach(g => $$("button", g).forEach(x => x.onclick = () => {
     const k = g.dataset.k; S[k] = (k === "repeat" || k === "goal") ? +x.dataset.v : x.dataset.v; if (k === "goal") syncNative();
@@ -2097,4 +2098,50 @@ function echoPause() {
   if (box) box.onclick = (e) => { e.stopPropagation(); if (e.target.dataset.echo) { clearTimeout(player.echoT); next(); } };
   player.playing = false; updPlayer(); tick();
 }
+
+// ---------- O'qish ichida tez tanlash: sura / sahifa / pora (v3.6) ----------
+function NAV_FNS() { return [vSura, vPage, vMushaf, vQoida]; }
+function navCur() {
+  const t = stack[stack.length - 1]; let s = 1, a = 1;
+  if (t.fn === vPage) { const p = t.args[0] || 1; [s, a] = t.args[1] ? [t.args[1], t.args[2] || 1] : PAGES[p - 1]; }
+  else if (t.fn === vMushaf) { if (M && M.s) { s = M.s; a = M.a || 1; } else { const p = t.args[0] || 1; [s, a] = PAGES[p - 1]; } }
+  else if (t.fn === vQoida) { s = QD ? QD.s : t.args[0]; a = typeof qdTop === "function" ? qdTop() : 1; }
+  else if (t.fn === vSura) { s = t.args[0]; a = t.args[1] || 1; }
+  return { s, a, p: pageOf(s, a), j: juzOf(s, a) };
+}
+function navGo(fn, args) { closeSheet(); if (AS.on) asStop(); stack[stack.length - 1] = { fn, args }; render(0); }
+function navSheet(tabSel) {
+  const c = navCur(), t = tabSel || store.get("navTab", "sura");
+  openSheet(`<div class="nav-tabs">${[["sura", "Suralar"], ["page", "Sahifa"], ["juz", "Pora (juz)"]].map(x => `<button data-t="${x[0]}" class="${t === x[0] ? "on" : ""}">${x[1]}</button>`).join("")}</div><div id="navBody"></div>`, (b) => {
+    const body = $("#navBody", b);
+    const show = (k) => {
+      store.set("navTab", k); $$(".nav-tabs button", b).forEach(x => x.classList.toggle("on", x.dataset.t === k));
+      if (k === "sura") {
+        body.innerHTML = `<input class="search" id="navQ" placeholder="Sura nomi yoki raqami…" autocomplete="off"><div class="nav-list" id="navL">${SURAS.map((x, i) => `<div class="row nav-row ${i + 1 === c.s ? "cur" : ""}" data-s="${i + 1}"><div class="num">${i + 1}</div><div class="rmain"><div class="rtitle">${esc(uzShow ? uzShow(x[0]) : x[0])}</div><div class="rsub">${x[2]} oyat · ${pageOf(i + 1, 1)}-sahifa</div></div><div class="rar">${x[1]}</div></div>`).join("")}</div>`;
+        const L = $("#navL", body);
+        L.onclick = (e) => { const r = e.target.closest("[data-s]"); if (r) navGo(vSura, [+r.dataset.s, 1]); };
+        $("#navQ", body).oninput = (e) => { const q = e.target.value.trim().toLowerCase(); $$(".nav-row", L).forEach(r => { const i = +r.dataset.s, x = SURAS[i - 1]; r.style.display = !q || String(i) === q || (x[0] + " " + (uzShow ? uzShow(x[0]) : "")).toLowerCase().includes(q) || x[1].includes(q) ? "" : "none"; }); };
+        setTimeout(() => { const cr = $(".nav-row.cur", L); if (cr) cr.scrollIntoView({ block: "center" }); }, 30);
+      } else if (k === "page") {
+        body.innerHTML = `<div class="nav-pg"><button class="btn out" id="navM">−</button><input id="navP" type="number" inputmode="numeric" min="1" max="604" value="${c.p}"><button class="btn out" id="navPl">+</button></div>
+          <input type="range" id="navR" min="1" max="604" value="${c.p}"><div class="nav-pinfo" id="navI"></div>
+          <button class="btn" id="navPGo" style="width:100%;margin-top:10px">Shu sahifani ochish</button>`;
+        const P = $("#navP", body), R = $("#navR", body);
+        const upd = (v) => { v = Math.max(1, Math.min(604, v | 0 || 1)); P.value = v; R.value = v; const [ps, pa] = PAGES[v - 1]; $("#navI", body).textContent = `${SURAS[ps - 1][0]} ${pa}-oyat · ${juzOf(ps, pa)}-pora`; };
+        upd(c.p);
+        P.oninput = () => upd(+P.value); R.oninput = () => upd(+R.value);
+        $("#navM", body).onclick = () => upd(+P.value - 1); $("#navPl", body).onclick = () => upd(+P.value + 1);
+        $("#navPGo", body).onclick = () => { const v = +P.value; if (v >= 1 && v <= 604) { const [ps, pa] = PAGES[v - 1]; if (S.pageMode === false && S.theme !== "qmushaf" && S.theme !== "qoida") navGo(vSura, [ps, pa]); else navGo(vPage, [v]); } };
+        P.onkeydown = (e) => { if (e.key === "Enter") $("#navPGo", body).click(); };
+      } else {
+        body.innerHTML = `<div class="nav-juz">${JUZ.map((x, i) => `<button data-j="${i + 1}" class="${i + 1 === c.j ? "cur" : ""}"><b>${i + 1}</b><span>${esc(SURAS[x[0] - 1][0])} ${x[1]}</span></button>`).join("")}</div>`;
+        $(".nav-juz", body).onclick = (e) => { const bt = e.target.closest("[data-j]"); if (!bt) return; const [js, ja] = JUZ[+bt.dataset.j - 1]; navGo(vSura, [js, ja]); };
+      }
+    };
+    $$(".nav-tabs button", b).forEach(x => x.onclick = () => show(x.dataset.t));
+    show(t);
+  });
+}
+function navBtnUpd() { const nb = $("#topNav"); if (!nb) return; const t = stack[stack.length - 1]; nb.classList.toggle("hidden", !t || !NAV_FNS().includes(t.fn)); }
+const _nb = $("#topNav"); if (_nb) _nb.onclick = () => navSheet();
 })();

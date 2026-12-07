@@ -1,11 +1,9 @@
 {
-  "name": "3.5",
-  "apk": 26,
+  "name": "3.6",
+  "apk": 27,
   "apkUrl": "quron.apk",
   "notes": [
-    "Yangi mavzu: «Qur'on o'qish qoidalari» — boshlovchilar uchun",
-    "Har oyat: arabcha + lotin va kirill transkripsiya, tajvid tahlili",
-    "🎧 Tinglab takrorla: qori o'qiydi, keyin siz takrorlaysiz",
-    "🐢 Sekin qiroat: 1× / 0.85× / 0.75× / 0.6×"
+    "☰ O'qish ichida tez tanlash: sura, sahifa (1–604) va pora (juz)",
+    "Barcha mavzularda ishlaydi: Zumrad, Qum, Tungi osmon, Mushaf, Qoidalar"
   ]
 }
