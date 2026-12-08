@@ -70,9 +70,28 @@ const namoz = SRC.NAMOZ.map(u => {
 });
 
 const covered = [...s1, ...s2].reduce((t, id) => t + items[id][2], 0);
-const course = { v: 1, total: C.tokens, items, s1, s2, namoz };
+
+// Butun so'zlar: so'z faqat barcha qismlari (bandlari) bilinsa tushunilgan hisoblanadi.
+// Bir xil qismlar to'plamidagi so'zlar guruhlanadi: w = [[band indekslari], so'zlar soni]
+const ids = Object.keys(items), idx = new Map(ids.map((id, i) => [id, i]));
+const groups = new Map(); let words = 0;
+C.Q.forEach((su, si) => su.forEach((r, ai) => r[0].split("|").forEach((_, wi) => {
+  words++;
+  const ks = C.segKeys(si + 1, ai + 1, wi); if (!ks.length) return;
+  const it = []; for (const x of ks) { const id = keyToId.get(x.key) || (items[x.key] ? x.key : null); if (!id) return; it.push(idx.get(id)); }
+  const g = [...new Set(it)].sort((p, q) => p - q).join(",");
+  groups.set(g, (groups.get(g) || 0) + 1);
+})));
+// Faqat tayanch qismlardan (va, -hum, min...) iborat so'zlar foizga kirmaydi — ular ma'no tashuvchi so'z emas.
+// "Alloh" so'zi esa ma'no tashuvchi hisoblanadi.
+const s1set = new Set(s1.filter(id => id !== "PN:له").map(id => idx.get(id)));
+let funcOnly = 0; const w = [];
+groups.forEach((n, g) => { const a = g.split(",").map(Number);
+  if (a.every(i => s1set.has(i))) funcOnly += n; else w.push([a, n]); });
+const cwords = words - funcOnly;
+const course = { v: 2, total: C.tokens, words: cwords, ids, w, items, s1, s2, namoz };
 if (errors.length) { console.error(errors.join("\n")); process.exitCode = 1; }
 fs.writeFileSync(__dirname + "/../eshit_course.js",
   "// Avtomatik yaratilgan: tools/build_course.js — qo'lda tahrirlamang\nwindow.ESH_COURSE=" + JSON.stringify(course) + ";\n");
 console.log(`bandlar: 1-bosqich ${s1.length}, 2-bosqich ${s2.length}, jami ${Object.keys(items).length}; ` +
-  `qamrov ${(covered / C.tokens * 100).toFixed(1)}%; namoz birliklari ${namoz.length}; xato ${errors.length}`);
+  `qamrov ${(covered / C.tokens * 100).toFixed(1)}% (bo'lak), so'z guruhlari ${w.length}, ma'noli so'zlar ${cwords}/${words}; namoz birliklari ${namoz.length}; xato ${errors.length}`);

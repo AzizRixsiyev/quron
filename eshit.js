@@ -29,13 +29,20 @@ const CORE = {
     const c = vocab[CORE.cardKey(id)];
     return !!(c && (c.iv || 0) >= 1);
   },
-  // Tushunish foizi: biladigan bandlar tokenlari / Qur'ondagi jami tokenlar
+  // Tushunish foizi: Qur'ondagi so'zlarning necha foizida BARCHA qismlar bilinadi
+  // (masalan وَإِيَّاكَ uchun "va" ham, "iyyaka" ham mustahkam bo'lishi kerak)
   coverage(C, st, vocab) {
-    let tok = 0, known = 0, learning = 0;
+    const ok = new Set(); let known = 0, learning = 0;
     Object.keys(st.learned).forEach(id => { if (!C.items[id]) return;
-      if (CORE.isKnown(C, id, st, vocab)) { known++; tok += C.items[id][2]; } else learning++; });
-    return { pct: C.total ? Math.round(tok / C.total * 1000) / 10 : 0, known, learning };
+      if (CORE.isKnown(C, id, st, vocab)) { known++; ok.add(id); } else learning++; });
+    let n = 0;
+    if (ok.size) (C.w || []).forEach(([g, c]) => { if (g.every(i => ok.has(C.ids[i]))) n += c; });
+    return { pct: C.words ? Math.round(n / C.words * 1000) / 10 : 0, known, learning, words: n };
   },
+  // Berilgan bandlar to'liq bilinsa, qancha so'z tushuniladi (foiz)
+  wordCoverage(C, idList) { const ok = new Set(idList); let n = 0;
+    (C.w || []).forEach(([g, c]) => { if (g.every(i => ok.has(C.ids[i]))) n += c; });
+    return Math.round(n / C.words * 1000) / 10; },
   trackProgress(C, st, ids) { const n = ids.filter(id => st.learned[id]).length; return { n, total: ids.length }; },
   unitDone: (u, st) => CORE.unitItems(u).every(id => st.learned[id]),
   affix: id => id.startsWith("SUF:") ? "suf" : PREFIX1.has(id) ? "pre" : null,
@@ -176,6 +183,7 @@ function vEshit() {
     <div class="es-h">Bosqichlar</div>
     <div class="card">${stage(1, "Tayanch so'zlar", p1, true)}${stage(2, "Asosiy so'zlar", p2, true)}${stage(3, "Ildiz va qoliplar", {}, false)}${stage(4, "Qisqa suralar", {}, false)}${stage(5, "Erkin tinglash", {}, false)}</div>
     <div class="chips"><button class="chip ${showTl() ? "on" : ""}" id="esTl">Lotincha o'qilishi: ${showTl() ? "ko'rinadi" : "yashirin"}</button><button class="chip" id="esRetest">Kirish testini qayta topshirish</button></div>
+    <div class="note">Foiz — Qur'ondagi ma'noli so'zlarning nechtasini to'liq tushunishingiz: so'zning barcha qismlarini (masalan, «va» + «Robb» + «-imiz») bilsangizgina hisobga kiradi. So'z takrorda kamida bir marta «O'rta» yoki «Oson» deb belgilangach mustahkam sanaladi.</div>
     <div class="note">Kunlik eslatma vaqtini <b>Sozlamalar</b>da o'zgartirasiz. Takrorlash Lug'at bilan umumiy: shu yerda o'rgangan so'zlaringiz Lug'atda ham ko'rinadi.</div>`;
   $("#esGo").onclick = () => { if (next.length) q.push(vEshitDars); else if (due) q.push(q.vReview, [q.dueList()]); };
   $("#esNamoz").onclick = () => q.push(vEshitNamoz);

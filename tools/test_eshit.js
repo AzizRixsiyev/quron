@@ -25,7 +25,19 @@ t("qamrov: faqat iv>=1 kartochkalar (zikr so'zi kartasiz bilingan)", () => {
   v[E.cardKey(a)] = { iv: 1 }; v[E.cardKey(b)] = { iv: 0 };
   const r = E.coverage(C, st, v);
   assert.strictEqual(r.known, 2); assert.strictEqual(r.learning, 1);
-  assert.strictEqual(r.pct, Math.round(C.items[a][2] / C.total * 1000) / 10);
+  assert.strictEqual(r.pct, 0); // faqat tayanch qismlar: ma'noli so'z hali yo'q
+});
+t("qamrov so'z bo'yicha: tayanch qismlarning o'zi foiz bermaydi, to'liq kurs ≥ 60%", () => {
+  const noAllah = C.s1.filter(id => id !== "PN:له");
+  assert.strictEqual(E.wordCoverage(C, noAllah), 0);
+  assert(E.wordCoverage(C, C.s1.slice(0, 25)) < 10);
+  assert(E.wordCoverage(C, C.s1.concat(C.s2)) >= 60);
+});
+t("so'z faqat barcha qismlari bilinsa hisoblanadi", () => {
+  const st = E.newState(), v = {}; st.learned["N:رب"] = 1; v[E.cardKey("N:رب")] = { iv: 1 };
+  const only = E.coverage(C, st, v).words;           // faqat ‹rabb› yakka kelgan so'zlar
+  st.learned["SUF:1P"] = 1; v[E.cardKey("SUF:1P")] = { iv: 1 };
+  assert(E.coverage(C, st, v).words > only);          // ‹rabbanā› ham qo'shildi
 });
 t("variantlar: 4 ta, takror ma'nosiz, to'g'ri javob ichida", () => {
   [...C.s1.slice(0, 30), ...C.s2.slice(-30), "Z:tahiyyat"].forEach(id => { const o = E.quizOptions(C, id, rnd);
