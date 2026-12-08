@@ -1,9 +1,11 @@
 {
-  "name": "3.7",
-  "apk": 28,
+  "name": "3.8",
+  "apk": 29,
   "apkUrl": "quron.apk",
   "notes": [
-    "Sahifa tugmalari (← oldingi / keyingi →) endi pastda doim ko'rinib turadi, kattaroq va bosilishi ishonchli",
-    "☰ O'qish ichida tez tanlash: sura, sahifa va pora"
+    "🎧 Yangi bo'lim — «Eshitib tushunish»: Qur'onni tilovatda tarjimasiz tushunishni o'rganing",
+    "Kuniga 10 daqiqa: 5 ta yangi so'z, oyatda eshitish, quloq mashqi va takror",
+    "«Namozdagilar» yo'li: Fotiha, namoz zikrlari va qisqa suralar ma'nosi",
+    "Kirish testi, tushunish foizi va kun ketma-ketligi"
   ]
 }

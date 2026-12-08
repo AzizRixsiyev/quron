@@ -24,7 +24,7 @@ const store = {
 const DEF = {
   theme: "light", ar: 30, tr: 16, script: "lat", tr_key: "uzbek_sadiq", showTr: true,
   wbw: true, translit: false, wbwLang: "uz", wbwFallback: "ru",
-  reciter: "Alafasy_128kbps", repeat: 1, autoscroll: true, tajweed: true, mushaf: "madina", arOnly: false, goal: 10, remOn: true, remTime: "06:00", scrollSpeed: 3, immersive: true, pageGoal: 10, pageMode: true, vhl: true, autoUpdate: false
+  reciter: "Alafasy_128kbps", repeat: 1, autoscroll: true, tajweed: true, mushaf: "madina", arOnly: false, goal: 10, remOn: true, remTime: "06:00", scrollSpeed: 3, immersive: true, pageGoal: 10, pageMode: true, vhl: true, autoUpdate: false, eshTl: false
 };
 const S = Object.assign({}, DEF, store.get("settings", {}));
 const save = () => store.set("settings", S);
@@ -182,7 +182,7 @@ function goTab(t) {
   tab = t;
   $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
   stack = [];
-  push({ quran: vHome, learn: vLearn, vocab: vVocab, saved: vSaved, settings: vSettings }[t]);
+  push({ quran: vHome, learn: vLearn, eshit: window.vEshit, vocab: vVocab, saved: vSaved, settings: vSettings }[t]);
 }
 $("#backBtn").onclick = () => pop();
 $$("#tabs button").forEach(b => b.onclick = () => goTab(b.dataset.tab));
@@ -1148,7 +1148,7 @@ function vListen() {
 }
 
 // ---------- Zaxira nusxa ----------
-const BK_KEYS = ["pageMarks", "readDays", "readTime", "dayPages", "vocab", "notes", "bookmarks", "daily", "settings", "last", "vReverse"];
+const BK_KEYS = ["pageMarks", "readDays", "readTime", "dayPages", "vocab", "notes", "bookmarks", "daily", "settings", "last", "vReverse", "eshit"];
 function doBackup() {
   const data = { app: "quron-organ", v: 1, date: new Date().toISOString() };
   BK_KEYS.forEach(k => data[k] = store.get(k, null));
@@ -1834,7 +1834,7 @@ function vSettings() {
       <button class="btn" id="dlAll" style="margin-top:10px;width:100%">Barcha suralarni yuklab olish</button>
       <div class="progress hidden" id="dlProg"><div style="width:0"></div></div><div class="hint" id="dlInfo"></div></div>
     <div class="set"><label>Saqlangan ma'lumotlar: <span id="cSize">${NATIVE ? Native.cacheSize() : "-"}</span></label><button class="btn out" id="clr">Keshni tozalash</button></div></div>
-  <div class="foot">Qur'on O'rgan: so'zma-so'z — web v3.7<br>Arabcha matn va so'zlar ma'lumoti: Quran.com · O'zbekcha tarjimalar va tafsir: QuranEnc.com, fawazahmed0/quran-api (Muhammad Sodiq Muhammad Yusuf, Alouddin Mansur, Ruvvod markazi) · Audio: EveryAyah.com · Sarf (morfologiya): Quranic Arabic Corpus (corpus.quran.com, GPL) · Shrift: KFGQPC Uthmanic Script HAFS (Shoh Fahd Qur'on chop etish majmuasi, bepul litsenziya).<br>O'zbekcha so'zma-so'z ma'nolar yordamchi vosita sifatida tayyorlangan; aniq ma'no uchun to'liq tarjima va tafsirga tayaning.</div>`;
+  <div class="foot">Qur'on O'rgan: so'zma-so'z — web v3.8<br>Arabcha matn va so'zlar ma'lumoti: Quran.com · O'zbekcha tarjimalar va tafsir: QuranEnc.com, fawazahmed0/quran-api (Muhammad Sodiq Muhammad Yusuf, Alouddin Mansur, Ruvvod markazi) · Audio: EveryAyah.com · Sarf (morfologiya): Quranic Arabic Corpus (corpus.quran.com, GPL) · Shrift: KFGQPC Uthmanic Script HAFS (Shoh Fahd Qur'on chop etish majmuasi, bepul litsenziya).<br>O'zbekcha so'zma-so'z ma'nolar yordamchi vosita sifatida tayyorlangan; aniq ma'no uchun to'liq tarjima va tafsirga tayaning.</div>`;
   $$(".sw", view).forEach(x => x.onclick = () => { S[x.dataset.t] = !S[x.dataset.t]; x.classList.toggle("on"); save(); });
   $$(".seg", view).forEach(g => $$("button", g).forEach(x => x.onclick = () => {
     const k = g.dataset.k; S[k] = (k === "repeat" || k === "goal") ? +x.dataset.v : x.dataset.v; if (k === "goal") syncNative();
@@ -2144,4 +2144,8 @@ function navSheet(tabSel) {
 }
 function navBtnUpd() { const nb = $("#topNav"); if (!nb) return; const t = stack[stack.length - 1]; nb.classList.toggle("hidden", !t || !NAV_FNS().includes(t.fn)); }
 const _nb = $("#topNav"); if (_nb) _nb.onclick = () => navSheet();
+// ---------- "Eshitib tushunish" bo'limi uchun ko'prik (eshit.js) ----------
+window.QO = { store, S, save, view: () => view, setTitle, push, pop, render, goTab, openSheet, closeSheet, toast,
+  vocab, saveVocab, schedule, dueList, vReview, updVocabBadge, bump, dayKey, playWord, speak, ayahUrls,
+  getEnc, splitEnc, uzShow, glossAt, morphOf, morphIndex, cyr2lat };
 })();
