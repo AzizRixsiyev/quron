@@ -1,10 +1,10 @@
 {
-  "name": "3.9",
-  "apk": 30,
+  "name": "4.0",
+  "apk": 31,
   "apkUrl": "quron.apk",
   "notes": [
-    "۩ Sajda oyatlari belgilandi (15 ta joy): oyat raqamidan keyin ۩ belgisi va «Sajda» yorlig'i",
-    "Belgini bossangiz — tilovat sajdasi qanday qilinishi; 22:77 da Hanafiy mazhabi bo'yicha eslatma",
+    "Mushaf (faqat o'qish) mavzusida 2 barmoq bilan ekranni cho'zib yoki qisib harflarni kattalashtiring/kichraytiring",
+    "۩ Sajda oyatlari belgisi",
     "🎧 «Eshitib tushunish» bo'limi"
   ]
 }

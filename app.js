@@ -1843,7 +1843,7 @@ function vSettings() {
       <button class="btn" id="dlAll" style="margin-top:10px;width:100%">Barcha suralarni yuklab olish</button>
       <div class="progress hidden" id="dlProg"><div style="width:0"></div></div><div class="hint" id="dlInfo"></div></div>
     <div class="set"><label>Saqlangan ma'lumotlar: <span id="cSize">${NATIVE ? Native.cacheSize() : "-"}</span></label><button class="btn out" id="clr">Keshni tozalash</button></div></div>
-  <div class="foot">Qur'on O'rgan: so'zma-so'z — web v3.9<br>Arabcha matn va so'zlar ma'lumoti: Quran.com · O'zbekcha tarjimalar va tafsir: QuranEnc.com, fawazahmed0/quran-api (Muhammad Sodiq Muhammad Yusuf, Alouddin Mansur, Ruvvod markazi) · Audio: EveryAyah.com · Sarf (morfologiya): Quranic Arabic Corpus (corpus.quran.com, GPL) · Shrift: KFGQPC Uthmanic Script HAFS (Shoh Fahd Qur'on chop etish majmuasi, bepul litsenziya).<br>O'zbekcha so'zma-so'z ma'nolar yordamchi vosita sifatida tayyorlangan; aniq ma'no uchun to'liq tarjima va tafsirga tayaning.</div>`;
+  <div class="foot">Qur'on O'rgan: so'zma-so'z — web v4.0<br>Arabcha matn va so'zlar ma'lumoti: Quran.com · O'zbekcha tarjimalar va tafsir: QuranEnc.com, fawazahmed0/quran-api (Muhammad Sodiq Muhammad Yusuf, Alouddin Mansur, Ruvvod markazi) · Audio: EveryAyah.com · Sarf (morfologiya): Quranic Arabic Corpus (corpus.quran.com, GPL) · Shrift: KFGQPC Uthmanic Script HAFS (Shoh Fahd Qur'on chop etish majmuasi, bepul litsenziya).<br>O'zbekcha so'zma-so'z ma'nolar yordamchi vosita sifatida tayyorlangan; aniq ma'no uchun to'liq tarjima va tafsirga tayaning.</div>`;
   $$(".sw", view).forEach(x => x.onclick = () => { S[x.dataset.t] = !S[x.dataset.t]; x.classList.toggle("on"); save(); });
   $$(".seg", view).forEach(g => $$("button", g).forEach(x => x.onclick = () => {
     const k = g.dataset.k; S[k] = (k === "repeat" || k === "goal") ? +x.dataset.v : x.dataset.v; if (k === "goal") syncNative();
@@ -2160,4 +2160,43 @@ window.QO = { store, S, save, view: () => view, setTitle, push, pop, render, goT
 document.addEventListener("click", (e) => { const sj = e.target.closest("[data-act='sajda']"); if (!sj) return; const host = sj.closest("[data-n]"); const card = sj.closest("[data-s]"); let s = card ? +card.dataset.s : 0, n = host ? +host.dataset.n : 0;
   if (!s) { const t = stack[stack.length - 1]; s = t && t.fn === vSura ? t.args[0] : (cur && cur.s) || 0; }
   if (s && n) { e.stopPropagation(); e.preventDefault(); sajdaInfo(s, n); } }, true);
+
+// ---------- Mushaf mavzusi: 2 barmoq bilan harfni kattalashtirish/kichraytirish (v4.0) ----------
+(function () {
+  let P = null, raf = 0, hintT = 0;
+  const on = () => S.theme === "qmushaf" && stack.length && stack[stack.length - 1].fn === vMushaf;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  function hint(v) {
+    let h = document.getElementById("pzHint"); if (!h) { h = document.createElement("div"); h.id = "pzHint"; document.body.appendChild(h); }
+    h.textContent = "Aa " + v; h.classList.add("on"); clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove("on"), 900);
+  }
+  function apply(v) {
+    if (!P) return;
+    // barmoqlar orasidagi oyat joyida qolsin
+    const r0 = P.anchor && document.contains(P.anchor) ? P.anchor.getBoundingClientRect().top : null;
+    document.documentElement.style.setProperty("--ar", v + "px");
+    if (r0 !== null) { const r1 = P.anchor.getBoundingClientRect().top; view.scrollTop += r1 - r0; }
+    hint(v);
+  }
+  view.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 2 || !on()) return;
+    const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2, cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    const el = document.elementFromPoint(cx, cy);
+    P = { d0: dist(e.touches), ar0: S.ar, v: S.ar, anchor: el ? (el.closest(".ma") || el.closest(".mp-page")) : null };
+    e.preventDefault();
+  }, { passive: false });
+  view.addEventListener("touchmove", (e) => {
+    if (!P || e.touches.length !== 2) return;
+    e.preventDefault(); e.stopPropagation();
+    const v = Math.max(22, Math.min(96, Math.round(P.ar0 * dist(e.touches) / P.d0)));
+    if (v === P.v) return; P.v = v;
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(() => apply(v));
+  }, { passive: false });
+  const end = (e) => {
+    if (!P || (e.touches && e.touches.length >= 2)) return;
+    const v = P.v; P = null;
+    if (v !== S.ar) { S.ar = v; save(); }
+  };
+  view.addEventListener("touchend", end); view.addEventListener("touchcancel", end);
+})();
 })();

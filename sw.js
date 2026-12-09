@@ -1,4 +1,4 @@
-const C = "qso-web-v3.9";
+const C = "qso-web-v4.0";
 const FILES = ["./", "index.html", "style.css", "app.js", "data.js", "uzdict.js", "sarf.js", "qdata.js", "tajweed.js", "indopak.js", "morph.js", "eshit_course.js", "eshit.js",
   "tr_uzbek_sadiq.js", "tr_uzbek_mansour.js", "tr_uzbek_rwwad.js", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png",
   "amiri-quran.woff2", "kfgqpc-hafs.otf", "madina-qmh.woff2", "oldmadina-qmh.woff2", "indopak-qmh.woff2"];

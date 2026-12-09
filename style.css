@@ -591,3 +591,8 @@ body.dark .es-opts button.bad { background: #3a1a18; color: #fbe0de; }
 .sajda.sj2 { color: #b9822f; }
 .sj-badge { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 10px; background: #b4232a; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
 body.dark .sajda, body.qmushaf .sajda { color: #e25b5b; }
+
+/* ---------- Mushaf: chimchilab kattalashtirish ---------- */
+body.qmushaf #view { touch-action: pan-y; }
+#pzHint { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); background: rgba(40,30,20,.82); color: #fff; font-size: 26px; font-weight: 800; padding: 10px 20px; border-radius: 16px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 99; }
+#pzHint.on { opacity: 1; }
