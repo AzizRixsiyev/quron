@@ -585,3 +585,9 @@ body.dark .es-opts button.ok { background: #183a2d; color: #d8f3e6; }
 body.dark .es-opts button.bad { background: #3a1a18; color: #fbe0de; }
 /* Lug'at bosh qismidagi "kun ketma-ket" belgisi (pastdagi .streak kartochka uslubi uni oq qilib qo'ygan edi) */
 .goalbar .streak { display: inline-block; margin: 0; padding: 3px 10px; background: rgba(255,255,255,.18); border: 0; border-radius: 12px; color: inherit; font-weight: 700; cursor: default; }
+
+/* ---------- Sajda oyatlari belgisi ۩ ---------- */
+.sajda { display: inline-block; color: #b4232a; font-family: "KFGQPC", "AmiriQuran", serif; font-size: .95em; margin: 0 .15em; cursor: pointer; line-height: 1; vertical-align: middle; }
+.sajda.sj2 { color: #b9822f; }
+.sj-badge { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 10px; background: #b4232a; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+body.dark .sajda, body.qmushaf .sajda { color: #e25b5b; }

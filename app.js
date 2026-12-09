@@ -800,6 +800,15 @@ const MUSHAFS = [
   ["indopak", "Qozon / Hind-Pok uslubi", "Qozon, Buxoro va Hind bosmalariga xos yozuv: madd harflarida sukun, to'liq harakatlar"],
   ["amiri", "Naskh (Amiri)", "Kitob uslubidagi oddiy naskh xati"]
 ];
+// Tilovat sajdasi oyatlari (Madina mushafidagi 15 ta joy). 22:77 — Hanafiy mazhabida sajda qilinmaydi.
+const SAJDA = { "7:206": 1, "13:15": 1, "16:50": 1, "17:109": 1, "19:58": 1, "22:18": 1, "22:77": 2, "25:60": 1, "27:26": 1, "32:15": 1, "38:24": 1, "41:38": 1, "53:62": 1, "84:21": 1, "96:19": 1 };
+const sajdaOf = (s, n) => SAJDA[s + ":" + n] || 0;
+function sajdaMark(s, n) { const k = sajdaOf(s, n); return k ? `<span class="sajda${k === 2 ? " sj2" : ""}" data-act="sajda" title="Sajda oyati">۩</span>` : ""; }
+function sajdaInfo(s, n) {
+  const k = sajdaOf(s, n); if (!k) return;
+  openSheet(`<h3>۩ Sajda oyati (${s}:${n})</h3><div class="hint" style="font-size:16px;line-height:1.55">Bu oyatni o'qigan yoki eshitgan kishi <b>tilovat sajdasi</b>ni qiladi: «Allohu akbar» deb bir marta sajdaga boriladi, sajdada «Subhana Robbiyal a'la» aytiladi va «Allohu akbar» deb turiladi. Tahorat va qiblaga yuzlanish shart; salom berilmaydi.` +
+    (k === 2 ? `<br><br><b>Eslatma:</b> bu joyda Hanafiy mazhabida sajda qilinmaydi (Shofe'iy va Hanbaliylarda — sajda bor).` : `<br><br>Hanafiy mazhabida tilovat sajdasi vojib.`) + `</div>`);
+}
 function ayahWords(s, v, wbw) {
   const n = v.verse_number, key = s + ":" + n;
   const real = (v.words || []).filter(w => w.char_type_name !== "end"), nW = real.length;
@@ -810,7 +819,7 @@ function ayahWords(s, v, wbw) {
   if (tw && tw.length !== nW) tw = null;
   let wi = 0;
   const html = (v.words || []).map((w, i) => {
-    if (w.char_type_name === "end") return `<span class="end" data-act="menu">﴿${arDigits(n)}﴾</span>`;
+    if (w.char_type_name === "end") return `<span class="end" data-act="menu">﴿${arDigits(n)}﴾</span>` + sajdaMark(s, n);
     const mean = (S.wbwLang === "uz" && uzOf(w.en)) || (w.translation && w.translation.text) || w.en || "";
     const arH = ind ? esc(ind[wi]) : tw ? tw[wi] : esc(w.text_uthmani || w.text || "");
     wi++;
@@ -1242,7 +1251,7 @@ function ayahHtml0(s, v) {
   const tr = S.showTr ? cyr2lat(splitEnc(S.tr_key, cur.tr[n]).main) : "";
   const bm = isBookmarked(s, n);
   return `<div class="ayah" id="a${n}" data-n="${n}">
-    <div class="ayah-head"><span class="key">${key}</span>
+    <div class="ayah-head"><span class="key">${key}</span>${sajdaOf(s, v.verse_number) ? `<span class="sj-badge" data-act="sajda">۩ Sajda</span>` : ""}
       <button class="iconbtn" data-act="play" title="Tinglash">▶</button>
       <button class="iconbtn" data-act="tafsir" title="Tafsir">📖</button>
       <button class="iconbtn" data-act="note" title="Eslatma">✎</button>
@@ -1834,7 +1843,7 @@ function vSettings() {
       <button class="btn" id="dlAll" style="margin-top:10px;width:100%">Barcha suralarni yuklab olish</button>
       <div class="progress hidden" id="dlProg"><div style="width:0"></div></div><div class="hint" id="dlInfo"></div></div>
     <div class="set"><label>Saqlangan ma'lumotlar: <span id="cSize">${NATIVE ? Native.cacheSize() : "-"}</span></label><button class="btn out" id="clr">Keshni tozalash</button></div></div>
-  <div class="foot">Qur'on O'rgan: so'zma-so'z — web v3.8<br>Arabcha matn va so'zlar ma'lumoti: Quran.com · O'zbekcha tarjimalar va tafsir: QuranEnc.com, fawazahmed0/quran-api (Muhammad Sodiq Muhammad Yusuf, Alouddin Mansur, Ruvvod markazi) · Audio: EveryAyah.com · Sarf (morfologiya): Quranic Arabic Corpus (corpus.quran.com, GPL) · Shrift: KFGQPC Uthmanic Script HAFS (Shoh Fahd Qur'on chop etish majmuasi, bepul litsenziya).<br>O'zbekcha so'zma-so'z ma'nolar yordamchi vosita sifatida tayyorlangan; aniq ma'no uchun to'liq tarjima va tafsirga tayaning.</div>`;
+  <div class="foot">Qur'on O'rgan: so'zma-so'z — web v3.9<br>Arabcha matn va so'zlar ma'lumoti: Quran.com · O'zbekcha tarjimalar va tafsir: QuranEnc.com, fawazahmed0/quran-api (Muhammad Sodiq Muhammad Yusuf, Alouddin Mansur, Ruvvod markazi) · Audio: EveryAyah.com · Sarf (morfologiya): Quranic Arabic Corpus (corpus.quran.com, GPL) · Shrift: KFGQPC Uthmanic Script HAFS (Shoh Fahd Qur'on chop etish majmuasi, bepul litsenziya).<br>O'zbekcha so'zma-so'z ma'nolar yordamchi vosita sifatida tayyorlangan; aniq ma'no uchun to'liq tarjima va tafsirga tayaning.</div>`;
   $$(".sw", view).forEach(x => x.onclick = () => { S[x.dataset.t] = !S[x.dataset.t]; x.classList.toggle("on"); save(); });
   $$(".seg", view).forEach(g => $$("button", g).forEach(x => x.onclick = () => {
     const k = g.dataset.k; S[k] = (k === "repeat" || k === "goal") ? +x.dataset.v : x.dataset.v; if (k === "goal") syncNative();
@@ -2024,7 +2033,7 @@ function qdCard(s, n) {
     <div class="ayah-head"><span class="key">${s}:${n}</span><span class="qd-lvl ${lvl[0]}">${lvl[1]}</span>
       <button class="iconbtn" data-act="play" title="Tinglash">▶</button>
       <button class="iconbtn ${bm ? "on" : ""}" data-act="bm" title="Saqlash">${bm ? "★" : "☆"}</button></div>
-    <div class="qd-ar" dir="rtl">${ar.map((h, i) => `<span class="w" data-i="${i}"><span class="wa">${h}</span></span>`).join(" ")} <span class="end">﴿${arDigits(n)}﴾</span></div>
+    <div class="qd-ar" dir="rtl">${ar.map((h, i) => `<span class="w" data-i="${i}"><span class="wa">${h}</span></span>`).join(" ")} <span class="end">﴿${arDigits(n)}﴾</span>${sajdaMark(s, n)}</div>
     <div class="qd-tl"><span class="qd-lb">Lotin</span>${esc(lat)}</div>
     <div class="qd-tl cyr"><span class="qd-lb">Кирилл</span>${esc(cyr)}</div>
     <details class="qd-an" ${QD && QD.open ? "open" : ""}><summary>📘 Tajvid tahlili — ${nRules} ta qoida</summary>
@@ -2148,4 +2157,7 @@ const _nb = $("#topNav"); if (_nb) _nb.onclick = () => navSheet();
 window.QO = { store, S, save, view: () => view, setTitle, push, pop, render, goTab, openSheet, closeSheet, toast,
   vocab, saveVocab, schedule, dueList, vReview, updVocabBadge, bump, dayKey, playWord, speak, ayahUrls,
   getEnc, splitEnc, uzShow, glossAt, morphOf, morphIndex, cyr2lat };
+document.addEventListener("click", (e) => { const sj = e.target.closest("[data-act='sajda']"); if (!sj) return; const host = sj.closest("[data-n]"); const card = sj.closest("[data-s]"); let s = card ? +card.dataset.s : 0, n = host ? +host.dataset.n : 0;
+  if (!s) { const t = stack[stack.length - 1]; s = t && t.fn === vSura ? t.args[0] : (cur && cur.s) || 0; }
+  if (s && n) { e.stopPropagation(); e.preventDefault(); sajdaInfo(s, n); } }, true);
 })();

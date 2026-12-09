@@ -1,11 +1,10 @@
 {
-  "name": "3.8",
-  "apk": 29,
+  "name": "3.9",
+  "apk": 30,
   "apkUrl": "quron.apk",
   "notes": [
-    "🎧 Yangi bo'lim — «Eshitib tushunish»: Qur'onni tilovatda tarjimasiz tushunishni o'rganing",
-    "Kuniga 10 daqiqa: 5 ta yangi so'z, oyatda eshitish, quloq mashqi va takror",
-    "«Namozdagilar» yo'li: Fotiha, namoz zikrlari va qisqa suralar ma'nosi",
-    "Kirish testi, tushunish foizi va kun ketma-ketligi"
+    "۩ Sajda oyatlari belgilandi (15 ta joy): oyat raqamidan keyin ۩ belgisi va «Sajda» yorlig'i",
+    "Belgini bossangiz — tilovat sajdasi qanday qilinishi; 22:77 da Hanafiy mazhabi bo'yicha eslatma",
+    "🎧 «Eshitib tushunish» bo'limi"
   ]
 }
