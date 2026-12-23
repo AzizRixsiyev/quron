@@ -166,7 +166,7 @@ function push(fn, args) {
 function render(scroll) {
   const top = stack[stack.length - 1];
   if (typeof AS !== "undefined" && AS.on && top.fn !== vSura && top.fn !== vPage && top.fn !== vMushaf) asStop();
-  view.innerHTML = ""; view.ontouchstart = null; view.ontouchend = null; view.onscroll = null; if (top.fn !== vMushaf) M = null;
+  view.innerHTML = ""; view.ontouchstart = null; view.ontouchend = null; view.onscroll = null; view.onclick = null; if (top.fn !== vMushaf) M = null;
   top.fn.apply(null, top.args);
   view.scrollTop = scroll || 0;
   immUpdate();
@@ -182,7 +182,7 @@ function goTab(t) {
   tab = t;
   $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
   stack = [];
-  push({ quran: vHome, learn: vLearn, eshit: window.vEshit, vocab: vVocab, saved: vSaved, settings: vSettings }[t]);
+  push({ quran: vHome, learn: vLearn, eshit: window.vEshit, vocab: vLugat, saved: vSaved, settings: vSettings }[t]);
 }
 $("#backBtn").onclick = () => pop();
 $$("#tabs button").forEach(b => b.onclick = () => goTab(b.dataset.tab));
@@ -1044,10 +1044,11 @@ function showWordDetail(k) {
   const c = vocab()[k]; if (!c) return;
   openSheet(`<div class="word-pop"><div class="wbig">${esc(c.ar)}</div><div class="wtl">${esc(c.tl)}</div><div class="wmn">${esc(uzShow(c.m))}</div>
     <button class="btn out" id="dSay">🔊 Tinglash</button></div>
-    <div id="dBody"><div class="loading"><div class="spinner"></div>Tahlil qilinmoqda...</div></div>
+    <div id="dMuf"></div><div id="dBody"><div class="loading"><div class="spinner"></div>Tahlil qilinmoqda...</div></div>
     <h4>Mening eslatmam (yodda qolish uchun)</h4>
     <textarea id="dNote" class="search" style="min-height:70px;font-family:inherit" placeholder="Masalan: «kitob» so'zi bizda ham bor; ildizi ك ت ب — yozish">${esc(c.note || "")}</textarea>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="dSave" style="flex:1">Saqlash</button><button class="btn out" id="dOpen">Oyatni ochish</button></div>`, (b) => {
+    if (window.mufInto && c.s) mufInto($("#dMuf"), c.s, c.n, c.wi, () => showWordDetail(k));
     $("#dSay").onclick = () => playWord(c.audio, c.ar);
     $("#dSave").onclick = () => { const a = vocab(); if (a[k]) { a[k].note = $("#dNote").value.trim(); saveVocab(a); } toast("Saqlandi"); closeSheet(); };
     $("#dOpen").onclick = () => { closeSheet(); openSura(c.s, c.n); };
@@ -1081,6 +1082,14 @@ function coverage() {
 let vReverse = store.get("vReverse", false);
 
 let vocabFilter = "all";
+// «Lug'at» bo'limi: o'quvchining so'zlari va «Mufradot» kitobi
+function vLugat() {
+  const m = store.get("lugTab", "") === "muf" && window.vMufradot;
+  const seg = `<div class="lugseg"><button data-lt="" class="${m ? "" : "on"}">Lug'atim</button><button data-lt="muf" class="${m ? "on" : ""}">Mufradot</button></div>`;
+  if (m) window.vMufradot(seg); else { vVocab(); view.insertAdjacentHTML("afterbegin", seg); }
+  view.onclick = e => { const b = e.target.closest("[data-lt]"); if (b) { store.set("lugTab", b.dataset.lt); render(0); } };
+}
+window.vLugat = vLugat;
 function vVocab() {
   setTitle("Lug'atim", false);
   const all = vocab(), keys = Object.keys(all), due = dueList();
@@ -1329,7 +1338,7 @@ function bindReader(rd, s) {
   };
 }
 
-function showWord(s, n, i, el) {
+function showWord(s, n, i, el, quiet) {
   const v = cur.verses.find(x => x.verse_number === n); if (!v) return;
   $$(".w.sel").forEach(x => x.classList.remove("sel")); el.classList.add("sel");
   if (v.__plain !== undefined) {
@@ -1351,7 +1360,8 @@ function showWord(s, n, i, el) {
       <button class="btn" id="wplay">🔊 Tinglash</button>
       <button class="btn ${vocabHas(s, n, wi) ? "out" : ""}" id="wvoc">${vocabHas(s, n, wi) ? "✓ Lug'atimda" : "➕ Lug'atimga qo'shish"}</button></div>
     <div class="note" style="margin-top:12px">${s}-sura, ${n}-oyat, ${wi + 1}-so'z</div></div>
-    <div id="wSarf"></div><div id="wDet"><div class="loading" style="padding:14px"><div class="spinner"></div></div></div>`, () => {
+    <div id="wMuf"></div><div id="wSarf"></div><div id="wDet"><div class="loading" style="padding:14px"><div class="spinner"></div></div></div>`, () => {
+    if (window.mufInto) mufInto($("#wMuf"), s, n, wi, () => showWord(s, n, i, el, true));
     sarfInto($("#wSarf"), s, n, wi, uz || other);
     setTimeout(() => { const d = $("#wDet"); if (d) { d.innerHTML = wordDetailHtml(s, n, wi, w.text_uthmani, uz || other); bindDetail(d); } }, 30);
     $("#wplay").onclick = () => playWord(audio, w.text_uthmani);
@@ -1363,7 +1373,7 @@ function showWord(s, n, i, el) {
       const on = !!all[k]; const b = $("#wvoc"); b.textContent = on ? "✓ Lug'atimda" : "➕ Lug'atimga qo'shish"; b.classList.toggle("out", on);
       el.classList.toggle("inv", on); updVocabBadge();
     };
-    playWord(audio, w.text_uthmani);
+    if (!quiet) playWord(audio, w.text_uthmani);
   });
 }
 
@@ -1843,7 +1853,7 @@ function vSettings() {
       <button class="btn" id="dlAll" style="margin-top:10px;width:100%">Barcha suralarni yuklab olish</button>
       <div class="progress hidden" id="dlProg"><div style="width:0"></div></div><div class="hint" id="dlInfo"></div></div>
     <div class="set"><label>Saqlangan ma'lumotlar: <span id="cSize">${NATIVE ? Native.cacheSize() : "-"}</span></label><button class="btn out" id="clr">Keshni tozalash</button></div></div>
-  <div class="foot">Qur'on O'rgan: so'zma-so'z — web v4.0<br>Arabcha matn va so'zlar ma'lumoti: Quran.com · O'zbekcha tarjimalar va tafsir: QuranEnc.com, fawazahmed0/quran-api (Muhammad Sodiq Muhammad Yusuf, Alouddin Mansur, Ruvvod markazi) · Audio: EveryAyah.com · Sarf (morfologiya): Quranic Arabic Corpus (corpus.quran.com, GPL) · Shrift: KFGQPC Uthmanic Script HAFS (Shoh Fahd Qur'on chop etish majmuasi, bepul litsenziya).<br>O'zbekcha so'zma-so'z ma'nolar yordamchi vosita sifatida tayyorlangan; aniq ma'no uchun to'liq tarjima va tafsirga tayaning.</div>`;
+  <div class="foot">Qur'on O'rgan: so'zma-so'z — web v4.1<br>Mufradot: Rog'ib Isfahoniy, sun'iy intellekt tarjimasi, olim hali tekshirmagan · arabcha matn OpenITI<br>Arabcha matn va so'zlar ma'lumoti: Quran.com · O'zbekcha tarjimalar va tafsir: QuranEnc.com, fawazahmed0/quran-api (Muhammad Sodiq Muhammad Yusuf, Alouddin Mansur, Ruvvod markazi) · Audio: EveryAyah.com · Sarf (morfologiya): Quranic Arabic Corpus (corpus.quran.com, GPL) · Shrift: KFGQPC Uthmanic Script HAFS (Shoh Fahd Qur'on chop etish majmuasi, bepul litsenziya).<br>O'zbekcha so'zma-so'z ma'nolar yordamchi vosita sifatida tayyorlangan; aniq ma'no uchun to'liq tarjima va tafsirga tayaning.</div>`;
   $$(".sw", view).forEach(x => x.onclick = () => { S[x.dataset.t] = !S[x.dataset.t]; x.classList.toggle("on"); save(); });
   $$(".seg", view).forEach(g => $$("button", g).forEach(x => x.onclick = () => {
     const k = g.dataset.k; S[k] = (k === "repeat" || k === "goal") ? +x.dataset.v : x.dataset.v; if (k === "goal") syncNative();
@@ -2156,7 +2166,7 @@ const _nb = $("#topNav"); if (_nb) _nb.onclick = () => navSheet();
 // ---------- "Eshitib tushunish" bo'limi uchun ko'prik (eshit.js) ----------
 window.QO = { store, S, save, view: () => view, setTitle, push, pop, render, goTab, openSheet, closeSheet, toast,
   vocab, saveVocab, schedule, dueList, vReview, updVocabBadge, bump, dayKey, playWord, speak, ayahUrls,
-  getEnc, splitEnc, uzShow, glossAt, morphOf, morphIndex, cyr2lat };
+  getEnc, splitEnc, uzShow, glossAt, morphOf, morphIndex, cyr2lat, openSura, top: () => stack[stack.length - 1] };
 document.addEventListener("click", (e) => { const sj = e.target.closest("[data-act='sajda']"); if (!sj) return; const host = sj.closest("[data-n]"); const card = sj.closest("[data-s]"); let s = card ? +card.dataset.s : 0, n = host ? +host.dataset.n : 0;
   if (!s) { const t = stack[stack.length - 1]; s = t && t.fn === vSura ? t.args[0] : (cur && cur.s) || 0; }
   if (s && n) { e.stopPropagation(); e.preventDefault(); sajdaInfo(s, n); } }, true);

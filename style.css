@@ -596,3 +596,38 @@ body.dark .sajda, body.qmushaf .sajda { color: #e25b5b; }
 body.qmushaf #view { touch-action: pan-y; }
 #pzHint { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); background: rgba(40,30,20,.82); color: #fff; font-size: 26px; font-weight: 800; padding: 10px 20px; border-radius: 16px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 99; }
 #pzHint.on { opacity: 1; }
+/* ---------- Mufradot ---------- */
+.lugseg { display: flex; margin: 10px 12px 4px; border: 1.5px solid var(--green); border-radius: 12px; overflow: hidden; }
+.lugseg button { flex: 1; min-height: 44px; background: transparent; border: 0; color: var(--green); font-size: 15px; font-weight: 600; cursor: pointer; }
+.lugseg button.on { background: var(--green); color: var(--btntext); }
+body.dark .lugseg { border-color: var(--acc2); } body.dark .lugseg button:not(.on) { color: var(--acc2); }
+.muf-home { padding: 6px 12px 0; } .muf-home h3 { margin: 16px 2px 0; font-size: 17px; }
+.muf-home select.search { font-family: inherit; height: 46px; }
+#mHarf { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; direction: rtl; margin: 12px 0; }
+#mHarf button { height: 48px; padding: 0 0 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--green); font: 24px/1 "AmiriQuran", "Amiri", serif; cursor: pointer; }
+#mHarf button.on { background: var(--green); color: var(--btntext); border-color: var(--green); }
+body.dark #mHarf button:not(.on) { color: var(--acc2); }
+.muf-ar { font-family: "AmiriQuran", "Amiri", serif; font-size: 26px; line-height: 1.9; color: var(--green); direction: rtl; flex-shrink: 0; max-width: 45%; }
+body.dark .muf-ar { color: var(--acc2); }
+.muf-card { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; text-align: left; margin: 0 0 8px; padding: 10px 14px; border: 1.5px solid var(--green); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
+.muf-card:active { background: var(--hl); } .muf-ct { min-width: 0; } .muf-ct > * { display: block; }
+.muf-ct b { font-size: 17px; } .muf-ct span { color: var(--muted); font-size: 14px; line-height: 1.4; } .muf-ct i { margin-top: 4px; font-style: normal; font-weight: 600; font-size: 14px; color: var(--green); }
+body.dark .muf-card { border-color: var(--acc2); } body.dark .muf-ct i { color: var(--acc2); }
+.muf-bar { position: sticky; top: 0; z-index: 2; margin: -4px 0 6px; padding: 4px 0 8px; background: var(--card); }
+.muf-page { margin: 10px 12px; padding: 6px 16px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.muf { font-size: var(--tr); line-height: 1.65; overflow-wrap: anywhere; }
+.muf p { margin: 0 0 12px; } .muf .ar { font-family: "AmiriQuran", "Amiri", serif; font-size: 1.2em; line-height: 1.5; color: var(--green); }
+body.dark .muf .ar { color: var(--acc2); }
+.muf-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.muf-top h2 { margin: 6px 0 0; font-size: 26px; line-height: 1.2; } .muf-top p { margin: 4px 0 8px; color: var(--muted); }
+.muf-big { position: relative; z-index: 1; padding-bottom: 8px; font-family: "AmiriQuran", "Amiri", serif; font-size: 40px; line-height: 1.9; color: var(--green); direction: rtl; }
+body.dark .muf-big { position: relative; z-index: 1; padding-bottom: 8px; color: var(--acc2); }
+.muf-izoh { background: var(--hl); border-radius: 12px; padding: 12px 14px 2px; margin: 4px 0 16px; } .muf .muf-izoh h4 { margin: 0 0 4px; font-size: 14.5px; }
+.muf-oyat { text-align: center; padding: 6px 0; margin: 0 0 14px; border-block: 1px solid var(--line); }
+.muf-ay { font-family: var(--arfont); font-size: calc(var(--ar) * .9); line-height: 2.1; direction: rtl; }
+.muf-au { margin: 4px 0 8px; font-size: 18px; } .muf blockquote { margin: 0 0 12px; padding-left: 14px; font-style: italic; } .muf ul { padding-left: 20px; margin: 0 0 12px; }
+.muf .ref { color: var(--muted); font-size: .88em; } .muf .ref.go { text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.muf .tn { color: var(--muted); font-style: italic; }
+.muf details { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 12px; } .muf summary { padding: 11px 14px; min-height: 44px; cursor: pointer; } .muf details > div { padding: 2px 14px; }
+.muf-src { font-family: "AmiriQuran", "Amiri", serif; direction: rtl; font-size: 1.15em; line-height: 2.1; }
+.muf-su { color: var(--muted); font-size: 13.5px; line-height: 1.5; } .muf-nav { display: flex; justify-content: space-between; gap: 10px; }

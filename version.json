@@ -1,10 +1,10 @@
 {
-  "name": "4.0",
+  "name": "4.1",
   "apk": 31,
   "apkUrl": "quron.apk",
   "notes": [
-    "Mushaf (faqat o'qish) mavzusida 2 barmoq bilan ekranni cho'zib yoki qisib harflarni kattalashtiring/kichraytiring",
-    "۩ Sajda oyatlari belgisi",
-    "🎧 «Eshitib tushunish» bo'limi"
+    "📖 Mufradot: Rog'ib Isfahoniyning Qur'on so'zlari lug'ati o'zbekcha, 1626 so'z",
+    "Oyatdagi so'zni bossangiz, ma'nosi ostida Rog'ib izohi chiqadi",
+    "«Lug'at» bo'limida butun kitob: harflar, qidiruv va sura bo'yicha"
   ]
 }
